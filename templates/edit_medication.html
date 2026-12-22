@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediVault - Edit Medication</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f8fc;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #169a2e;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 18px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #169a2e;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .back {
+            color: #169a2e;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="{{ url_for('medications') }}" class="back">
+        ← Back to Medications
+    </a>
+
+    <div class="card">
+
+        <h1>✏️ Edit Medication</h1>
+
+        <form method="POST">
+
+            <label>Medicine Name</label>
+            <input type="text" name="medicine_name"
+                   value="{{ medicine.medicine_name }}" required>
+
+            <label>Dosage</label>
+            <input type="text" name="dosage"
+                   value="{{ medicine.dosage }}" required>
+
+            <label>Frequency</label>
+            <select name="frequency" required>
+                {% for option in [
+                    "Once daily",
+                    "Twice daily",
+                    "Three times daily",
+                    "Four times daily",
+                    "As needed"
+                ] %}
+                    <option value="{{ option }}"
+                        {% if medicine.frequency == option %}selected{% endif %}>
+                        {{ option }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label>Start Date</label>
+            <input type="date" name="start_date"
+                   value="{{ medicine.start_date }}" required>
+
+            <label>End Date (Optional)</label>
+            <input type="date" name="end_date"
+                   value="{{ medicine.end_date or '' }}">
+
+            <label>Special Instructions</label>
+            <textarea name="instructions">{{ medicine.instructions or '' }}</textarea>
+        <input type="time"
+       name="reminder_time"
+       value="{{ medicine.reminder_time or '' }}">
+
+<label style="display:flex; align-items:center; gap:8px;">
+    <input type="checkbox"
+           name="reminder_enabled"
+           style="width:auto; margin:0;"
+           {% if medicine.reminder_enabled %}checked{% endif %}>
+    Enable Medication Reminder
+</label>
+            <button type="submit" style="margin-top:20px;">
+    Update Medication
+</button>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

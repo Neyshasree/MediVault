@@ -1,0 +1,300 @@
+
+{% extends "base.html" %}
+
+{% block title %}Medical History & Trends | MediVault{% endblock %}
+
+{% block page_heading %}MEDICAL HISTORY & TRENDS{% endblock %}
+
+{% block content %}
+
+<section class="section-heading">
+    <div>
+        <span class="welcome-label">YOUR HEALTH JOURNEY</span>
+        <h2>Medical History & Trends</h2>
+        <p>Track your medical test results and understand changes over time.</p>
+    </div>
+</section>
+
+<!-- Medical Test Trends -->
+<section class="history-card">
+
+    <div class="history-section-header">
+        <div class="history-icon">↗</div>
+        <div>
+            <h3>Medical Test Trends</h3>
+            <p>Explore how your medical test results change over time.</p>
+        </div>
+    </div>
+
+    {% if test_names %}
+
+        <div class="history-form-group">
+            <label for="testSelector">Select Medical Test</label>
+
+            <select id="testSelector">
+                {% for test in test_names %}
+                    <option value="{{ test }}">{{ test }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="history-chart-container">
+            <canvas id="trendChart"></canvas>
+        </div>
+
+    {% else %}
+
+        <p class="history-empty">No medical results available for the chart yet.</p>
+
+    {% endif %}
+
+</section>
+
+
+<!-- Latest vs Previous Results -->
+<section class="history-card">
+
+    <div class="history-section-header">
+        <div class="history-icon">⇄</div>
+        <div>
+            <h3>Latest vs Previous Results</h3>
+            <p>Compare your medical test results across uploaded reports.</p>
+        </div>
+    </div>
+
+    {% if trend_summary %}
+
+        <div class="history-table-wrapper">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Test</th>
+                        <th>Previous Result</th>
+                        <th>Latest Result</th>
+                        <th>Change</th>
+                        <th>Trend</th>
+                        <th>Previous Status</th>
+                        <th>Latest Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in trend_summary %}
+                        <tr>
+                            <td>{{ item.test }}</td>
+
+                            {% if item.previous is defined %}
+                                <td>{{ item.previous }} {{ item.unit }}</td>
+                                <td>{{ item.latest }} {{ item.unit }}</td>
+                                <td>{{ item.change }} {{ item.unit }}</td>
+                                <td>{{ item.direction }}</td>
+
+                                <td>
+                                    {% if item.previous_status == "Reference range not available" %}
+                                        Not provided in report
+                                    {% else %}
+                                        {{ item.previous_status }}
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if item.latest_status == "Reference range not available" %}
+                                        Not provided in report
+                                    {% else %}
+                                        {{ item.latest_status }}
+                                    {% endif %}
+                                </td>
+
+                            {% else %}
+                                <td colspan="3">Need at least two reports</td>
+                                <td>{{ item.direction }}</td>
+                            {% endif %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    {% else %}
+
+        <p class="history-empty">No comparison data available yet.</p>
+
+    {% endif %}
+
+</section>
+
+
+<!-- Medical Test History -->
+<section class="history-card">
+
+    <div class="history-section-header">
+        <div class="history-icon">▤</div>
+        <div>
+            <h3>Medical Test History</h3>
+            <p>Your previously detected medical test results.</p>
+        </div>
+    </div>
+
+    {% if results %}
+
+        <div class="history-table-wrapper">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Test Name</th>
+                        <th>Result</th>
+                        <th>Reference Range</th>
+                        <th>Status</th>
+                        <th>Medical Report</th>
+                        <th>Upload Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in results %}
+                        <tr>
+                            <td>{{ item[0] }}</td>
+                            <td>{{ item[1] }} {{ item[2] }}</td>
+
+                            <td>
+                                {% if item[3] is not none and item[4] is not none %}
+                                    {{ item[3] }} - {{ item[4] }}
+                                {% else %}
+                                    Not available
+                                {% endif %}
+                            </td>
+
+                            <td class="history-status">
+                                {% if item[5] == "Within range" %}
+                                    <span class="history-within">✓ Within range</span>
+                                {% elif item[5] == "Outside range" %}
+                                    <span class="history-outside">! Outside range</span>
+                                {% else %}
+                                    <span class="history-unavailable">Not available</span>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ item[6] }}</td>
+                            <td>{{ item[7] }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    {% else %}
+
+        <p class="history-empty">
+            No medical history available yet. Upload and explain a medical report first.
+        </p>
+
+    {% endif %}
+
+</section>
+
+
+<script id="chart-data" type="application/json">
+{{ chart_data | tojson }}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const chartData = JSON.parse(
+    document.getElementById("chart-data").textContent
+);
+
+const selector = document.getElementById("testSelector");
+const canvas = document.getElementById("trendChart");
+
+if (selector && canvas && chartData.length > 0) {
+
+    let trendChart;
+
+    function updateChart() {
+
+        const selectedTest = selector.value;
+
+        const filteredData = chartData.filter(
+            item => item.test === selectedTest
+        );
+
+        const labels = filteredData.map(item => item.date);
+        const values = filteredData.map(item => item.value);
+
+        if (trendChart) {
+            trendChart.destroy();
+        }
+
+        trendChart = new Chart(canvas, {
+            type: "line",
+
+            data: {
+                labels: labels,
+
+                datasets: [{
+                    label: selectedTest,
+                    data: values,
+                    borderColor: "#00c982",
+                    backgroundColor: "rgba(0, 201, 130, 0.15)",
+                    borderWidth: 3,
+                    tension: 0.3,
+                    fill: true,
+                    pointRadius: 5,
+                    pointBackgroundColor: "#39ff9c"
+                }]
+            },
+
+            options: {
+                responsive: true,
+
+                plugins: {
+                    legend: {
+                        position: "top",
+                        labels: {
+                            color: "#d7eee2"
+                        }
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        title: {
+                            display: true,
+                            text: "Test Result",
+                            color: "#a8beb3"
+                        },
+                        ticks: {
+                            color: "#a8beb3"
+                        },
+                        grid: {
+                            color: "rgba(168, 190, 179, 0.12)"
+                        }
+                    },
+
+                    x: {
+                        title: {
+                            display: true,
+                            text: "Report Upload Date",
+                            color: "#a8beb3"
+                        },
+                        ticks: {
+                            color: "#a8beb3"
+                        },
+                        grid: {
+                            color: "rgba(168, 190, 179, 0.08)"
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    selector.addEventListener("change", updateChart);
+
+    updateChart();
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}MediVault{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">✚</div>
+                <div>
+                    <h2>MediVault</h2>
+                    <span>YOUR HEALTH SPACE</span>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <p class="menu-label">MAIN MENU</p>
+
+                <a href="{{ url_for('dashboard') }}" class="nav-link">
+                    <span>▦</span> Dashboard
+                </a>
+
+                <a href="{{ url_for('health_profile') }}" class="nav-link">
+                    <span>♡</span> Health Profile
+                </a>
+
+                <a href="{{ url_for('medical_records') }}" class="nav-link">
+                    <span>▤</span> Medical Records
+                </a>
+
+                <a href="{{ url_for('ai_chat') }}" class="nav-link">
+                    <span>✧</span> AI Report Assistant
+                </a>
+
+                <a href="{{ url_for('health_analytics') }}" class="nav-link">
+                    <span>▥</span> Health Analytics
+                </a>
+
+                <a href="{{ url_for('medical_passport') }}" class="nav-link">
+                    <span>◉</span> Medical Passport
+                </a>
+            </div>
+
+            <div class="sidebar-section">
+                <p class="menu-label">HEALTH MANAGEMENT</p>
+
+                <a href="{{ url_for('medications') }}" class="nav-link">
+                    <span>✚</span> Medications
+                </a>
+
+                <a href="{{ url_for('appointments') }}" class="nav-link">
+                    <span>▣</span> Appointments
+                </a>
+
+                <a href="{{ url_for('emergency_profile') }}" class="nav-link">
+                    <span>⌗</span> Emergency QR
+                </a>
+            </div>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-note">
+                    <span>✦</span>
+                    <p>Your health, organised in one secure place.</p>
+                </div>
+
+                <a href="{{ url_for('logout') }}" class="logout-link">
+                    ↪ Log Out
+                </a>
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <p class="topbar-label">PERSONAL HEALTH MANAGEMENT</p>
+                    <h3>{% block page_heading %}Welcome to MediVault{% endblock %}</h3>
+                </div>
+
+                <div class="profile-badge">
+                    <div class="profile-avatar">
+    {{ session.get('user_name', 'User')[0]|upper }}
+                </div>
+
+                <span>{{ session.get('user_name', 'User') }}</span>
+            </header>
+
+            <section class="page-content">
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="flash-message {{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}
+                {% endblock %}
+
+            </section>
+
+            <footer class="footer">
+                © 2026 MediVault. Your health matters.
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

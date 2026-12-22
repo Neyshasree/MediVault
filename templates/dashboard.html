@@ -1,0 +1,167 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | MediVault{% endblock %}
+
+{% block page_heading %}DASHBOARD OVERVIEW{% endblock %}
+
+{% block content %}
+
+<!-- Welcome Section -->
+<section class="dashboard-welcome">
+    <div>
+        <span class="welcome-label">YOUR PERSONAL HEALTH SPACE</span>
+        <h1 class="welcome-title">
+    WELCOME BACK, {{ user_name|upper }}!
+</h1>
+        <p>Everything about your health, organised in one secure place.</p>
+    </div>
+
+    <a href="{{ url_for('medical_records') }}" class="dashboard-primary-btn">
+        + Upload Medical Record
+    </a>
+</section>
+
+
+<!-- Dashboard Statistics -->
+<section class="dashboard-stats">
+
+    <div class="stat-card">
+        <div class="stat-icon emerald">▤</div>
+        <div class="stat-info">
+            <p>Medical Records</p>
+            <h2>{{ medical_records_count }}</h2>
+            <span>Uploaded documents</span>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon blue">▣</div>
+        <div class="stat-info">
+            <p>Upcoming Appointments</p>
+            <h2>{{ upcoming_appointments_count }}</h2>
+            <span>Scheduled visits</span>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon purple">✓</div>
+        <div class="stat-info">
+            <p>Completed Appointments</p>
+            <h2>{{ completed_appointments_count }}</h2>
+            <span>Completed visits</span>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon orange">♡</div>
+        <div class="stat-info">
+            <p>Health Profile</p>
+            <h2>✓</h2>
+            <span>Personal health section</span>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- Quick Access Section -->
+<section class="quick-access-section">
+
+    <div class="section-heading">
+        <div>
+            <span class="welcome-label">YOUR HEALTH TOOLS</span>
+            <h2>Quick Access</h2>
+            <p>Explore your personal healthcare management tools.</p>
+        </div>
+    </div>
+
+
+    <div class="quick-access-grid">
+
+        <a href="{{ url_for('medical_records') }}" class="quick-card">
+            <div class="quick-icon emerald">▤</div>
+            <h3>Medical Records</h3>
+            <p>Store and manage your medical reports, test results and documents.</p>
+            <span class="quick-link">Explore records →</span>
+        </a>
+
+
+        <a href="{{ url_for('medical_history') }}" class="quick-card">
+            <div class="quick-icon blue">▥</div>
+            <h3>Medical History & Trends</h3>
+            <p>Review previous test results, reference ranges and health history.</p>
+            <span class="quick-link">View history →</span>
+        </a>
+
+
+        <a href="{{ url_for('health_profile') }}" class="quick-card">
+            <div class="quick-icon purple">♡</div>
+            <h3>Health Profile</h3>
+            <p>Manage your personal health information and emergency contacts.</p>
+            <span class="quick-link">View profile →</span>
+        </a>
+
+
+        <a href="{{ url_for('medications') }}" class="quick-card">
+            <div class="quick-icon orange">✚</div>
+            <h3>Medication Management</h3>
+            <p>Manage your medicines, dosages, schedules and medication history.</p>
+            <span class="quick-link">Manage medicines →</span>
+        </a>
+
+
+        <a href="{{ url_for('appointments') }}" class="quick-card">
+            <div class="quick-icon blue">▣</div>
+            <h3>Appointments</h3>
+            <p>Schedule, update and manage your doctor appointments.</p>
+            <span class="quick-link">Manage appointments →</span>
+        </a>
+
+
+        <a href="{{ url_for('ai_report') }}" class="quick-card">
+            <div class="quick-icon emerald">✧</div>
+            <h3>AI Report Assistant</h3>
+            <p>Understand medical report terminology using your offline assistant.</p>
+            <span class="quick-link">Explore assistant →</span>
+        </a>
+
+
+        <a href="{{ url_for('health_analytics') }}" class="quick-card">
+            <div class="quick-icon purple">▥</div>
+            <h3>Health Analytics</h3>
+            <p>Explore your health measurements and track changes over time.</p>
+            <span class="quick-link">View analytics →</span>
+        </a>
+
+
+        <a href="{{ url_for('emergency_profile') }}" class="quick-card">
+            <div class="quick-icon red">✚</div>
+            <h3>Emergency Profile</h3>
+            <p>Manage emergency medical information and QR code sharing preferences.</p>
+            <span class="quick-link">Manage emergency details →</span>
+        </a>
+
+
+        <a href="{{ url_for('compare_reports') }}" class="quick-card">
+            <div class="quick-icon orange">⇄</div>
+            <h3>Report Comparison</h3>
+            <p>Compare two medical reports and review changes in test measurements.</p>
+            <span class="quick-link">Compare reports →</span>
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- Security Message -->
+<section class="dashboard-security">
+    <div class="security-icon">✦</div>
+    <div>
+        <h3>Your health information matters.</h3>
+        <p>MediVault brings your personal medical records and healthcare tools together in one organised space.</p>
+    </div>
+</section>
+
+{% endblock %}

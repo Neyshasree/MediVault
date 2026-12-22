@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediVault | Edit Appointment</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f8fc;
+            color: #263238;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            color: #169a2e;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccd5d9;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        button {
+            margin-top: 22px;
+            padding: 12px 20px;
+            background: #169a2e;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .back {
+            color: #169a2e;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="{{ url_for('appointments') }}" class="back">
+        ← Back to Appointments
+    </a>
+
+    <h2>✏️ Edit Appointment</h2>
+
+    <form method="POST"
+          action="{{ url_for('update_appointment', appointment_id=appointment.appointment_id) }}">
+
+        <label>Doctor Name</label>
+        <input type="text" name="doctor_name"
+               value="{{ appointment.doctor_name }}" required>
+
+        <label>Hospital Name</label>
+        <input type="text" name="hospital_name"
+               value="{{ appointment.hospital_name }}" required>
+
+        <label>Appointment Date</label>
+        <input type="date" name="appointment_date"
+               value="{{ appointment.appointment_date }}" required>
+
+        <label>Appointment Time</label>
+        <input type="time" name="appointment_time"
+               value="{{ appointment.appointment_time }}" required>
+
+        <label>Reason</label>
+        <textarea name="reason" rows="4">{{ appointment.reason or '' }}</textarea>
+
+        <button type="submit">Update Appointment</button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

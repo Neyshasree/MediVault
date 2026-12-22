@@ -1,0 +1,123 @@
+
+{% extends "base.html" %}
+
+{% block title %}AI Report Assistant | MediVault{% endblock %}
+
+{% block page_heading %}AI REPORT ASSISTANT{% endblock %}
+
+{% block content %}
+
+<section class="section-heading">
+    <div>
+        <span class="welcome-label">SMART REPORT INSIGHTS</span>
+        <h2>AI Report Assistant</h2>
+        <p>Understand your medical reports with MediVault's offline medical explanation system.</p>
+    </div>
+</section>
+
+<section class="ai-assistant-intro">
+    <div class="ai-assistant-symbol">✦</div>
+    <div>
+        <h3>Your Personal Report Assistant</h3>
+        <p>
+            Review detected medical results, understand their meanings
+            and explore available reference ranges from your uploaded reports.
+        </p>
+    </div>
+</section>
+
+<section class="ai-report-section">
+
+    <div class="ai-report-heading">
+        <div>
+            <h3>Your Uploaded Reports</h3>
+            <p>Select a report to begin understanding your results.</p>
+        </div>
+        <span class="ai-report-count">
+            {{ records|length }} Reports
+        </span>
+    </div>
+
+    {% if records %}
+
+        <div class="ai-report-list">
+
+            {% for record in records %}
+
+                <div class="ai-report-card">
+
+                    <div class="ai-report-main">
+
+                        <div class="ai-file-icon">▤</div>
+
+                        <div class="ai-report-details">
+                            <h4>{{ record[1] }}</h4>
+
+                            <p>
+                                <span>Uploaded:</span>
+                                {{ record[2].strftime('%d-%m-%Y') if record[2] else 'Not available' }}
+                            </p>
+
+                            <div class="ai-extraction-status">
+                                {% if record[3] %}
+                                    <span class="ai-status-ready">● Text Available</span>
+                                {% else %}
+                                    <span class="ai-status-pending">● Text Not Extracted</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="ai-report-action">
+
+                        {% if record[3] %}
+                            <a href="{{ url_for('explain_report', record_id=record[0]) }}"
+                               class="ai-explain-btn">
+                                ✦ Explain Report
+                            </a>
+                        {% else %}
+                            <a href="{{ url_for('extract_text', record_id=record[0]) }}"
+                               class="ai-extract-btn">
+                                Extract Text →
+                            </a>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="ai-empty-state">
+            <div class="ai-empty-icon">▤</div>
+            <h3>No Medical Reports Yet</h3>
+            <p>
+                Your uploaded medical reports will appear here.
+                Upload your first report to start exploring your results.
+            </p>
+
+            <a href="{{ url_for('medical_records') }}"
+               class="ai-explain-btn">
+                + Upload Medical Report
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+<section class="ai-disclaimer">
+    <span>ⓘ</span>
+    <p>
+        MediVault provides informational explanations of detected
+        medical results. These explanations are not a medical diagnosis
+        or a substitute for professional medical advice.
+    </p>
+</section>
+
+{% endblock %}

@@ -1,0 +1,364 @@
+
+{% extends "base.html" %}
+
+{% block title %}Health Analytics | MediVault{% endblock %}
+{% block page_heading %}HEALTH ANALYTICS{% endblock %}
+
+{% block content %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="ha-page">
+
+    <div class="ha-intro">
+        <div>
+            <span class="ha-eyebrow">HEALTH INSIGHTS</span>
+            <h2>Your Health Analytics</h2>
+            <p>Explore your recorded medical measurements and monitor changes across reports.</p>
+        </div>
+        <div class="ha-intro-icon">⌁</div>
+    </div>
+
+    {% if chart_data %}
+
+    <!-- SUMMARY CARDS -->
+
+    <div class="ha-summary-grid">
+
+        <div class="ha-summary-card">
+            <div class="ha-summary-top">
+                <span>TRACKED TESTS</span>
+                <span class="ha-summary-icon">◈</span>
+            </div>
+            <strong>{{ test_names | length }}</strong>
+            <small>Different measurements</small>
+        </div>
+
+        <div class="ha-summary-card">
+            <div class="ha-summary-top">
+                <span>RECORDED RESULTS</span>
+                <span class="ha-summary-icon">▤</span>
+            </div>
+            <strong>{{ chart_data | length }}</strong>
+            <small>Total available entries</small>
+        </div>
+
+        <div class="ha-summary-card ha-normal-card">
+            <div class="ha-summary-top">
+                <span>WITHIN RANGE</span>
+                <span class="ha-summary-icon">✓</span>
+            </div>
+            <strong>
+                {{ trend_summary | selectattr('status', 'equalto', 'Within range') | list | length }}
+            </strong>
+            <small>Latest recorded results</small>
+        </div>
+
+        <div class="ha-summary-card ha-alert-card">
+            <div class="ha-summary-top">
+                <span>OUTSIDE RANGE</span>
+                <span class="ha-summary-icon">!</span>
+            </div>
+            <strong>
+                {{ trend_summary | selectattr('status', 'equalto', 'Outside range') | list | length }}
+            </strong>
+            <small>Latest recorded results</small>
+        </div>
+
+    </div>
+
+    <!-- TREND CHART -->
+
+    <section class="ha-chart-panel">
+
+        <div class="ha-panel-heading">
+            <div>
+                <span class="ha-eyebrow">VISUAL OVERVIEW</span>
+                <h3>Medical Measurement Trends</h3>
+                <p>Track how your recorded test values change over time.</p>
+            </div>
+            <div class="ha-chart-icon">↗</div>
+        </div>
+
+        <div class="ha-chart-controls">
+            <label for="testSelect">Select medical measurement</label>
+            <select id="testSelect">
+                {% for test in test_names %}
+                    <option value="{{ test | e }}">{{ test }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="ha-chart-container">
+            <canvas id="healthChart"></canvas>
+        </div>
+
+        <div class="ha-chart-caption">
+            <span class="ha-caption-dot"></span>
+            <p id="chartMessage">Your selected medical measurement trend is displayed above.</p>
+        </div>
+
+    </section>
+
+    <!-- TREND TABLE -->
+
+    <section class="ha-table-panel">
+
+        <div class="ha-panel-heading">
+            <div>
+                <span class="ha-eyebrow">RESULT COMPARISON</span>
+                <h3>Health Trend Summary</h3>
+                <p>Compare your previous and latest recorded measurements.</p>
+            </div>
+            <div class="ha-table-icon">▦</div>
+        </div>
+
+        <div class="ha-table-wrapper">
+
+            <table class="ha-table">
+
+                <thead>
+                    <tr>
+                        <th>MEDICAL TEST</th>
+                        <th>PREVIOUS</th>
+                        <th>LATEST</th>
+                        <th>CHANGE</th>
+                        <th>TREND</th>
+                        <th>STATUS</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in trend_summary %}
+
+                    <tr>
+                        <td>
+                            <strong class="ha-test-name">{{ item.test }}</strong>
+                        </td>
+
+                        <td>
+                            {% if item.previous is not none %}
+                                {{ item.previous }} {{ item.unit or '' }}
+                            {% else %}
+                                <span class="ha-muted">—</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="ha-latest-value">
+                            {{ item.latest }} {{ item.unit or '' }}
+                        </td>
+
+                        <td>
+                            {% if item.change is not none %}
+                                {{ "%.2f"|format(item.change) }} {{ item.unit or '' }}
+                            {% else %}
+                                <span class="ha-muted">—</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if 'increase' in item.direction | lower %}
+                                <span class="ha-trend-increase">↗ {{ item.direction }}</span>
+                            {% elif 'decrease' in item.direction | lower %}
+                                <span class="ha-trend-decrease">↘ {{ item.direction }}</span>
+                            {% else %}
+                                <span class="ha-trend-neutral">{{ item.direction }}</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if item.status == 'Within range' %}
+                                <span class="ha-status ha-status-normal">● Within range</span>
+                            {% elif item.status == 'Outside range' %}
+                                <span class="ha-status ha-status-alert">● Outside range</span>
+                            {% else %}
+                                <span class="ha-status ha-status-unavailable">● Not available</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <p class="ha-table-note">
+            Results are displayed based on the measurements detected in your uploaded reports.
+        </p>
+
+    </section>
+
+    <!-- CHART DATA -->
+
+    <script type="application/json" id="chart-data">
+        {{ chart_data | tojson }}
+    </script>
+
+    <script>
+        const chartData = JSON.parse(
+            document.getElementById("chart-data").textContent
+        );
+
+        const testSelect = document.getElementById("testSelect");
+        const chartCanvas = document.getElementById("healthChart");
+        const chartMessage = document.getElementById("chartMessage");
+
+        let healthChart = null;
+
+        function updateChart() {
+
+            const selectedTest = testSelect.value;
+
+            const filteredData = chartData
+                .filter(item => item.test === selectedTest)
+                .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            if (healthChart) {
+                healthChart.destroy();
+                healthChart = null;
+            }
+
+            if (filteredData.length === 0) {
+                chartMessage.textContent =
+                    "No recorded measurements are available for this test.";
+                return;
+            }
+
+            if (typeof Chart === "undefined") {
+                chartMessage.textContent =
+                    "Chart library could not load. Please check your internet connection.";
+                return;
+            }
+
+            const labels = filteredData.map(item => item.date);
+            const values = filteredData.map(item => Number(item.value));
+
+            chartMessage.textContent =
+                "Showing " + filteredData.length +
+                " recorded result(s) for " + selectedTest + ".";
+
+            healthChart = new Chart(chartCanvas, {
+
+                type: "line",
+
+                data: {
+                    labels: labels,
+
+                    datasets: [{
+                        label: selectedTest,
+                        data: values,
+
+                        borderColor: "#00d995",
+                        backgroundColor: "rgba(0,217,149,0.10)",
+
+                        borderWidth: 3,
+                        tension: 0.35,
+                        fill: true,
+
+                        pointRadius: 5,
+                        pointHoverRadius: 8,
+                        pointBackgroundColor: "#39ff9c",
+                        pointBorderColor: "#142a23",
+                        pointBorderWidth: 2
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    interaction: {
+                        intersect: false,
+                        mode: "index"
+                    },
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+
+                        tooltip: {
+                            backgroundColor: "#142a23",
+                            titleColor: "#39ff9c",
+                            bodyColor: "#edf8f2",
+                            padding: 12,
+                            cornerRadius: 9
+                        }
+                    },
+
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+
+                            grid: {
+                                color: "rgba(168,190,179,0.10)"
+                            },
+
+                            ticks: {
+                                color: "#a8beb3"
+                            },
+
+                            title: {
+                                display: true,
+                                text: "Result Value",
+                                color: "#a8beb3"
+                            }
+                        },
+
+                        x: {
+                            grid: {
+                                display: false
+                            },
+
+                            ticks: {
+                                color: "#a8beb3"
+                            },
+
+                            title: {
+                                display: true,
+                                text: "Report Date",
+                                color: "#a8beb3"
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        testSelect.addEventListener("change", updateChart);
+
+        if (testSelect.options.length > 0) {
+            updateChart();
+        }
+    </script>
+
+    {% else %}
+
+    <!-- EMPTY STATE -->
+
+    <section class="ha-empty-state">
+        <div class="ha-empty-icon">⌁</div>
+        <span class="ha-eyebrow">YOUR HEALTH JOURNEY</span>
+        <h3>No Health Data Available Yet</h3>
+        <p>
+            Your analytics dashboard will appear once medical measurements
+            have been detected and recorded from your uploaded reports.
+        </p>
+        <a href="{{ url_for('medical_records') }}" class="ha-empty-button">
+            Go to Medical Records <span>→</span>
+        </a>
+    </section>
+
+    {% endif %}
+
+    <div class="ha-disclaimer">
+        <span>ⓘ</span>
+        MediVault provides informational health tracking only. It does not replace professional medical advice, diagnosis or treatment.
+    </div>
+
+</div>
+
+{% endblock %}

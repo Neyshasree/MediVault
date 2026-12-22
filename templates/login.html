@@ -1,0 +1,537 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediVault | Secure Login</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(0,217,149,0.13), transparent 30%),
+                radial-gradient(circle at 85% 80%, rgba(0,168,120,0.12), transparent 30%),
+                #101b18;
+            color: #edf8f2;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 25px 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #39ffad;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -0.8px;
+        }
+
+        .logo-icon {
+            width: 39px;
+            height: 39px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: rgba(0,217,149,0.13);
+            border: 1px solid rgba(57,255,173,0.35);
+            font-size: 23px;
+        }
+
+        .secure-label {
+            color: #9bb5a9;
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .main-container {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 440px;
+            align-items: center;
+            gap: 70px;
+            max-width: 1200px;
+            width: 90%;
+            margin: 20px auto 55px;
+        }
+
+        .welcome-section {
+            padding: 20px;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            color: #39ffad;
+            background: rgba(0,217,149,0.09);
+            border: 1px solid rgba(0,217,149,0.2);
+            border-radius: 30px;
+            padding: 9px 15px;
+            font-size: 12px;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        .welcome-section h1 {
+            font-size: clamp(38px, 5vw, 61px);
+            line-height: 1.12;
+            letter-spacing: -2px;
+            max-width: 570px;
+            margin-bottom: 22px;
+        }
+
+        .welcome-section h1 span {
+            color: #39ffad;
+        }
+
+        .welcome-section > p {
+            color: #a8beb3;
+            font-size: 16px;
+            line-height: 1.8;
+            max-width: 480px;
+        }
+
+        .feature-list {
+            display: grid;
+            gap: 17px;
+            margin-top: 38px;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #d6e8df;
+            font-size: 14px;
+        }
+
+        .feature-icon {
+            width: 35px;
+            height: 35px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            color: #39ffad;
+            background: rgba(0,217,149,0.11);
+        }
+
+        .login-box {
+            width: 100%;
+            padding: 42px 36px;
+            border-radius: 23px;
+            background: linear-gradient(145deg, #20332b, #182720);
+            border: 1px solid rgba(115,180,145,0.2);
+            box-shadow: 0 25px 70px rgba(0,0,0,0.35),
+                        0 0 35px rgba(0,217,149,0.05);
+        }
+
+        .form-top {
+            margin-bottom: 30px;
+        }
+
+        .form-icon {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            border-radius: 15px;
+            background: rgba(0,217,149,0.12);
+            color: #39ffad;
+            font-size: 25px;
+            margin-bottom: 20px;
+        }
+
+        .form-top h2 {
+            font-size: 27px;
+            margin-bottom: 9px;
+        }
+
+        .form-top p {
+            color: #9bb1a6;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .flash-message {
+            padding: 12px 14px;
+            border-radius: 9px;
+            background: rgba(255,75,75,0.10);
+            border: 1px solid rgba(255,100,100,0.25);
+            color: #ffaaaa;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 21px;
+        }
+
+        label {
+            display: block;
+            color: #d9e9e0;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-wrap input {
+            width: 100%;
+            height: 49px;
+            padding: 0 15px;
+            border-radius: 10px;
+            border: 1px solid #385044;
+            outline: none;
+            background: #13221c;
+            color: #f2fff7;
+            font-size: 14px;
+            transition: 0.25s;
+        }
+
+        .input-wrap input::placeholder {
+            color: #71877b;
+        }
+
+        .input-wrap input:focus {
+            border-color: #00d995;
+            box-shadow: 0 0 0 3px rgba(0,217,149,0.10);
+        }
+
+        .password-options {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: 12px;
+        }
+
+        .password-options input {
+            accent-color: #00d995;
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+
+        .password-options label {
+            color: #a8beb3;
+            font-size: 12px;
+            font-weight: 400;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .login-button {
+            width: 100%;
+            height: 51px;
+            margin-top: 9px;
+            border: none;
+            border-radius: 11px;
+            background: linear-gradient(110deg, #00a878, #00d995);
+            color: #082219;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.25s;
+            box-shadow: 0 8px 25px rgba(0,217,149,0.15);
+        }
+
+        .login-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(0,217,149,0.25);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #71877b;
+            font-size: 11px;
+            margin: 26px 0;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            height: 1px;
+            flex: 1;
+            background: #354b40;
+        }
+
+        .bottom-text {
+            text-align: center;
+            color: #a8beb3;
+            font-size: 13px;
+        }
+
+        a {
+            color: #39ffad;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        a:hover {
+            color: #8affca;
+        }
+
+        .home-link {
+            display: block;
+            text-align: center;
+            margin-top: 24px;
+            color: #91a99c;
+            font-size: 12px;
+        }
+
+        .security-note {
+            text-align: center;
+            margin-top: 27px;
+            color: #71877b;
+            font-size: 11px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 18px;
+            color: #71877b;
+            font-size: 11px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        @media (max-width: 850px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                max-width: 480px;
+                gap: 30px;
+                margin-top: 15px;
+            }
+
+            .welcome-section {
+                text-align: center;
+                padding: 10px 0;
+            }
+
+            .welcome-section h1 {
+                font-size: 39px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .welcome-section > p {
+                margin: auto;
+            }
+
+            .feature-list {
+                display: none;
+            }
+
+            .login-box {
+                padding: 35px 27px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header {
+                padding: 20px 6%;
+            }
+
+            .secure-label {
+                font-size: 9px;
+            }
+
+            .logo {
+                font-size: 21px;
+            }
+
+            .main-container {
+                width: 92%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <div class="logo-icon">✚</div>
+        MediVault
+    </div>
+
+    <div class="secure-label">✦ Your Health. Your Records. Your Control.</div>
+</header>
+
+<main class="main-container">
+
+    <section class="welcome-section">
+
+        <div class="eyebrow">✦ PERSONAL HEALTH MANAGEMENT</div>
+
+        <h1>
+            Your health journey,
+            <span>all in one place.</span>
+        </h1>
+
+        <p>
+            Welcome to MediVault! Your secure digital space
+            to organise medical records, monitor health progress
+            and manage your personal healthcare information.
+        </p>
+
+        <div class="feature-list">
+
+            <div class="feature">
+                <div class="feature-icon">▣</div>
+                Secure digital medical records
+            </div>
+
+            <div class="feature">
+                <div class="feature-icon">♡</div>
+                Personal health information management
+            </div>
+
+            <div class="feature">
+                <div class="feature-icon">✧</div>
+                Smarter healthcare organisation
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section class="login-box">
+
+        <div class="form-top">
+
+            <div class="form-icon">↗</div>
+
+            <h2>Welcome back</h2>
+
+            <p>Sign in to continue to your personal health dashboard.</p>
+
+        </div>
+
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash-message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+
+        <form action="/login" method="POST">
+
+            <div class="form-group">
+
+                <label for="email">Email Address</label>
+
+                <div class="input-wrap">
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="name@example.com"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="password">Password</label>
+
+                <div class="input-wrap">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <div class="password-options">
+
+                    <input
+                        type="checkbox"
+                        id="showPassword"
+                    >
+
+                    <label for="showPassword">Show password</label>
+
+                </div>
+
+            </div>
+
+
+            <button type="submit" class="login-button">
+                Sign In to MediVault →
+            </button>
+
+        </form>
+
+
+        <div class="divider">NEW TO MEDIVAULT?</div>
+
+
+        <p class="bottom-text">
+            Don't have an account?
+            <a href="/register">Create an account</a>
+        </p>
+
+
+        <a href="/" class="home-link">
+            ← Back to Home
+        </a>
+
+
+        <div class="security-note">
+            ✦ Your personal health information deserves care and privacy.
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer>
+    © 2026 MediVault · Personal Healthcare Management System
+</footer>
+
+
+<script>
+    const password = document.getElementById("password");
+    const showPassword = document.getElementById("showPassword");
+
+    showPassword.addEventListener("change", function() {
+        password.type = this.checked ? "text" : "password";
+    });
+</script>
+
+</body>
+</html>

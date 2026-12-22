@@ -1,0 +1,267 @@
+
+{% extends "base.html" %}
+
+{% block title %}MediVault AI Assistant{% endblock %}
+{% block page_heading %}AI HEALTH ASSISTANT{% endblock %}
+
+{% block content %}
+
+<div class="mv-ai-page">
+
+    <!-- Page Introduction -->
+    <div class="mv-ai-heading">
+        <div>
+            <span class="mv-ai-eyebrow">MEDIVAULT INTELLIGENCE</span>
+            <h2>Your Health, Explained.</h2>
+            <p>Understand health information and your medical reports with clarity.</p>
+        </div>
+
+        <div class="mv-ai-heading-icon">
+            <span>✦</span>
+        </div>
+    </div>
+
+    <!-- Main Assistant Panel -->
+    <section class="mv-ai-panel">
+
+        <!-- Assistant Header -->
+        <div class="mv-ai-topbar">
+            <div class="mv-ai-identity">
+                <div class="mv-ai-avatar">
+                    <span>✦</span>
+                </div>
+
+                <div>
+                    <h3>MediVault Assistant</h3>
+                    <p><span class="mv-ai-status-dot"></span> Local Health Assistant</p>
+                </div>
+            </div>
+
+            <div class="mv-ai-header-tag">
+                <span>✧</span> HEALTH SUPPORT
+            </div>
+        </div>
+
+        <!-- Conversation Area -->
+        <div class="mv-ai-messages" id="chatMessages">
+
+            {% if not chat_history %}
+
+            <div class="mv-ai-welcome">
+
+                <div class="mv-ai-welcome-icon">✦</div>
+
+                <h3>How can I help you today?</h3>
+
+                <p>
+                    Ask me about medical terms, general health topics,
+                    or information from your uploaded medical reports.
+                </p>
+
+                <div class="mv-ai-suggestions">
+
+                    <button type="button" class="mv-ai-suggestion"
+                            data-question="What is haemoglobin and why is it important?">
+                        <span class="mv-ai-suggestion-icon">◈</span>
+                        <span>
+                            <strong>Understand haemoglobin</strong>
+                            <small>Learn about this blood component</small>
+                        </span>
+                        <span class="mv-ai-suggestion-arrow">→</span>
+                    </button>
+
+                    <button type="button" class="mv-ai-suggestion"
+                            data-question="What do common blood test results mean?">
+                        <span class="mv-ai-suggestion-icon">⌁</span>
+                        <span>
+                            <strong>Understand blood tests</strong>
+                            <small>Explore common test results</small>
+                        </span>
+                        <span class="mv-ai-suggestion-arrow">→</span>
+                    </button>
+
+                    <button type="button" class="mv-ai-suggestion"
+                            data-question="What are some ways to improve sleep quality?">
+                        <span class="mv-ai-suggestion-icon">☾</span>
+                        <span>
+                            <strong>Improve sleep quality</strong>
+                            <small>Explore healthy sleep habits</small>
+                        </span>
+                        <span class="mv-ai-suggestion-arrow">→</span>
+                    </button>
+
+                </div>
+            </div>
+
+            {% endif %}
+
+            {% for item in chat_history %}
+
+                {% if item[0] == "user" %}
+
+                <div class="mv-ai-message mv-ai-user-message">
+                    <div class="mv-ai-bubble">
+                        <p>{{ item[1] }}</p>
+                    </div>
+                    <div class="mv-ai-user-avatar">You</div>
+                </div>
+
+                {% else %}
+
+                <div class="mv-ai-message mv-ai-assistant-message">
+                    <div class="mv-ai-message-avatar">✦</div>
+
+                    <div class="mv-ai-message-body">
+                        <span class="mv-ai-message-name">MEDIVAULT ASSISTANT</span>
+                        <div class="assistant-text">{{ item[1] }}</div>
+                    </div>
+                </div>
+
+                {% endif %}
+
+            {% endfor %}
+
+        </div>
+
+        <!-- Message Composer -->
+        <form method="POST"
+              action="{{ url_for('ai_chat') }}"
+              class="mv-ai-composer">
+
+            <div class="mv-ai-report-row">
+                <div class="mv-ai-report-label">
+                    <span>▤</span>
+                    <label for="record_id">REPORT CONTEXT</label>
+                </div>
+
+                <select name="record_id" id="record_id">
+                    <option value="">General health question</option>
+
+                    {% for record in records %}
+                    <option value="{{ record[0] }}">{{ record[1] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mv-ai-input-box">
+                <input
+                    type="text"
+                    id="aiQuestion"
+                    name="question"
+                    placeholder="Ask MediVault about your health..."
+                    required
+                    autocomplete="off"
+                    maxlength="2000"
+                >
+
+                <button type="submit" class="mv-ai-send-button"
+                        aria-label="Send message">
+                    <span>↑</span>
+                </button>
+            </div>
+
+            <div class="mv-ai-composer-footer">
+                <span>↵ Enter to send</span>
+                <span>General health information only</span>
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- Medical Disclaimer -->
+    <div class="mv-ai-disclaimer">
+        <span class="mv-ai-disclaimer-icon">ⓘ</span>
+        <p>
+            MediVault provides general health information and educational
+            explanations. It does not provide a medical diagnosis or replace
+            advice from a qualified healthcare professional.
+        </p>
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const chatMessages = document.getElementById("chatMessages");
+    const chatForm = document.querySelector(".mv-ai-composer");
+    const questionInput = document.getElementById("aiQuestion");
+
+    // Restore the page's previous scroll position
+    const savedScroll = sessionStorage.getItem("mediVaultChatPageScroll");
+
+    if (savedScroll !== null) {
+        window.scrollTo(0, Number(savedScroll));
+        sessionStorage.removeItem("mediVaultChatPageScroll");
+    }
+
+    // Scroll the conversation area to the latest message
+    if (chatMessages) {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    // Preserve the page position before submitting
+    if (chatForm) {
+        chatForm.addEventListener("submit", function () {
+            sessionStorage.setItem(
+                "mediVaultChatPageScroll",
+                String(window.scrollY)
+            );
+        });
+    }
+
+    // Suggested questions
+    document.querySelectorAll(".mv-ai-suggestion").forEach(function (button) {
+        button.addEventListener("click", function () {
+            if (questionInput) {
+                questionInput.value = this.dataset.question;
+                questionInput.focus();
+            }
+        });
+    });
+
+    // Format assistant responses safely
+    document.querySelectorAll(".assistant-text").forEach(function (element) {
+
+        const lines = element.textContent.split("\n");
+        const container = document.createElement("div");
+
+        lines.forEach(function (line) {
+
+            line = line.trim();
+            if (!line) return;
+
+            const paragraph = document.createElement("p");
+
+            // Format bold text
+            const parts = line.split(/(\*\*.*?\*\*)/g);
+
+            parts.forEach(function (part) {
+
+                if (part.startsWith("**") && part.endsWith("**")) {
+                    const bold = document.createElement("strong");
+                    bold.textContent = part.slice(2, -2);
+                    paragraph.appendChild(bold);
+                } else {
+                    paragraph.appendChild(
+                        document.createTextNode(part)
+                    );
+                }
+            });
+
+            // Format bullet points
+            if (line.startsWith("- ") || line.startsWith("• ")) {
+                paragraph.textContent = "• " + line.slice(2);
+            }
+
+            container.appendChild(paragraph);
+        });
+
+        element.replaceChildren(container);
+    });
+
+});
+</script>
+
+{% endblock %}

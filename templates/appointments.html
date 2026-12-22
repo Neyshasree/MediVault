@@ -1,0 +1,271 @@
+
+{% extends "base.html" %}
+
+{% block title %}Appointments | MediVault{% endblock %}
+{% block page_heading %}APPOINTMENT MANAGEMENT{% endblock %}
+
+{% block content %}
+
+<div class="appt-page">
+
+    <!-- Page Introduction -->
+    <div class="appt-heading">
+        <div>
+            <span class="appt-eyebrow">HEALTH MANAGEMENT / SCHEDULING</span>
+            <h2>Appointment Centre</h2>
+            <p>Organise your medical visits and keep track of upcoming appointments.</p>
+        </div>
+        <div class="appt-heading-icon">▦</div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="appt-flash">
+                {% for message in messages %}
+                    <p>✦ {{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Appointment Summary -->
+    <div class="appt-summary-grid">
+
+        <div class="appt-summary-card">
+            <div class="appt-summary-icon">▦</div>
+            <div>
+                <span>Total Appointments</span>
+                <h3>{{ appointments|length }}</h3>
+            </div>
+        </div>
+
+        <div class="appt-summary-card">
+            <div class="appt-summary-icon appt-upcoming-icon">◷</div>
+            <div>
+                <span>Upcoming</span>
+                <h3>{{ appointments|selectattr('status', 'equalto', 'Upcoming')|list|length }}</h3>
+            </div>
+        </div>
+
+        <div class="appt-summary-card">
+            <div class="appt-summary-icon appt-completed-icon">✓</div>
+            <div>
+                <span>Completed</span>
+                <h3>{{ appointments|selectattr('status', 'equalto', 'Completed')|list|length }}</h3>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Add Appointment -->
+    <section class="appt-section">
+
+        <div class="appt-section-heading">
+            <div>
+                <span class="appt-eyebrow">01 / SCHEDULE A VISIT</span>
+                <h3>Add New Appointment</h3>
+                <p>Enter your doctor and appointment details below.</p>
+            </div>
+            <div class="appt-section-icon">＋</div>
+        </div>
+
+        <form method="POST" action="{{ url_for('add_appointment') }}">
+
+            <div class="appt-form-grid">
+
+                <div class="appt-form-group">
+                    <label for="doctor_name">Doctor's Name</label>
+                    <input type="text"
+                           id="doctor_name"
+                           name="doctor_name"
+                           placeholder="Enter doctor's name"
+                           required>
+                </div>
+
+                <div class="appt-form-group">
+                    <label for="hospital_name">Hospital / Clinic Name</label>
+                    <input type="text"
+                           id="hospital_name"
+                           name="hospital_name"
+                           placeholder="Enter hospital or clinic"
+                           required>
+                </div>
+
+                <div class="appt-form-group">
+                    <label for="appointment_date">Appointment Date</label>
+                    <input type="date"
+                           id="appointment_date"
+                           name="appointment_date"
+                           required>
+                </div>
+
+                <div class="appt-form-group">
+                    <label for="appointment_time">Appointment Time</label>
+                    <input type="time"
+                           id="appointment_time"
+                           name="appointment_time"
+                           required>
+                </div>
+
+                <div class="appt-form-group appt-full-width">
+                    <label for="reason">Reason for Appointment</label>
+                    <textarea id="reason"
+                              name="reason"
+                              rows="3"
+                              placeholder="Describe the reason for your visit (optional)"></textarea>
+                </div>
+
+            </div>
+
+            <div class="appt-form-actions">
+                <button type="submit" class="appt-primary-button">
+                    ＋ Save Appointment
+                </button>
+            </div>
+
+        </form>
+    </section>
+
+    <!-- My Appointments -->
+    <section class="appt-section">
+
+        <div class="appt-section-heading">
+            <div>
+                <span class="appt-eyebrow">02 / YOUR SCHEDULE</span>
+                <h3>My Appointments</h3>
+                <p>View, update and manage your medical appointments.</p>
+            </div>
+            <div class="appt-section-icon">▤</div>
+        </div>
+
+        {% if appointments %}
+
+            <div class="appt-list">
+
+                {% for appointment in appointments %}
+
+                    <article class="appt-card">
+
+                        <div class="appt-card-top">
+
+                            <div class="appt-doctor">
+                                <div class="appt-doctor-icon">✚</div>
+                                <div>
+                                    <h4>{{ appointment.doctor_name }}</h4>
+                                    <span>{{ appointment.hospital_name }}</span>
+                                </div>
+                            </div>
+
+                            <span class="appt-status
+                                {% if appointment.status == 'Upcoming' %}
+                                    appt-status-upcoming
+                                {% elif appointment.status == 'Completed' %}
+                                    appt-status-completed
+                                {% elif appointment.status == 'Cancelled' %}
+                                    appt-status-cancelled
+                                {% endif %}">
+                                {{ appointment.status }}
+                            </span>
+
+                        </div>
+
+                        <div class="appt-details-grid">
+
+                            <div>
+                                <span>APPOINTMENT DATE</span>
+                                <strong>{{ appointment.appointment_date }}</strong>
+                            </div>
+
+                            <div>
+                                <span>APPOINTMENT TIME</span>
+                                <strong>{{ appointment.appointment_time }}</strong>
+                            </div>
+
+                        </div>
+
+                        <div class="appt-reason">
+                            <span>REASON FOR VISIT</span>
+                            <p>{{ appointment.reason or 'No reason specified.' }}</p>
+                        </div>
+
+                        <!-- Update Status -->
+                        <form method="POST"
+                              action="{{ url_for('update_appointment_status', appointment_id=appointment.appointment_id) }}"
+                              class="appt-status-form">
+
+                            <label for="status-{{ appointment.appointment_id }}">
+                                Appointment Status
+                            </label>
+
+                            <div class="appt-status-controls">
+
+                                <select id="status-{{ appointment.appointment_id }}"
+                                        name="status">
+
+                                    <option value="Upcoming"
+                                        {% if appointment.status == 'Upcoming' %}selected{% endif %}>
+                                        Upcoming
+                                    </option>
+
+                                    <option value="Completed"
+                                        {% if appointment.status == 'Completed' %}selected{% endif %}>
+                                        Completed
+                                    </option>
+
+                                    <option value="Cancelled"
+                                        {% if appointment.status == 'Cancelled' %}selected{% endif %}>
+                                        Cancelled
+                                    </option>
+
+                                </select>
+
+                                <button type="submit" class="appt-update-button">
+                                    Update Status
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                        <!-- Appointment Actions -->
+                        <div class="appt-actions">
+
+                            <a href="{{ url_for('edit_appointment', appointment_id=appointment.appointment_id) }}"
+                               class="appt-edit-button">
+                                ✎ Edit
+                            </a>
+
+                            <form method="POST"
+                                  action="{{ url_for('delete_appointment', appointment_id=appointment.appointment_id) }}"
+                                  onsubmit="return confirm('Are you sure you want to delete this appointment?');">
+
+                                <button type="submit" class="appt-delete-button">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="appt-empty-state">
+                <div>▦</div>
+                <h4>No appointments scheduled</h4>
+                <p>Your saved medical appointments will appear here once you add them.</p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

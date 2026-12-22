@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MediVault - Emergency Medical Information</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f8fc;
+            margin: 0;
+            padding: 25px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            color: #169a2e;
+            text-align: center;
+        }
+
+        .info-card {
+            background: #f3f8fc;
+            padding: 16px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+
+        .info-card strong {
+            color: #169a2e;
+        }
+
+        .warning {
+            background: #fff5dc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .empty {
+            color: #777;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>🚑 Emergency Medical Profile</h2>
+
+    <div class="info-card">
+        <strong>Patient Name</strong>
+        <p>{{ emergency.full_name }}</p>
+    </div>
+
+    {% if emergency.blood_group %}
+    <div class="info-card">
+        <strong>Blood Group</strong>
+        <p>{{ emergency.blood_group }}</p>
+    </div>
+    {% endif %}
+
+    {% if emergency.allergies %}
+    <div class="info-card">
+        <strong>Allergies</strong>
+        <p>{{ emergency.allergies }}</p>
+    </div>
+    {% endif %}
+
+    {% if emergency.medical_conditions %}
+    <div class="info-card">
+        <strong>Medical Conditions</strong>
+        <p>{{ emergency.medical_conditions }}</p>
+    </div>
+    {% endif %}
+
+    {% if emergency.emergency_contact_name or emergency.emergency_contact_phone %}
+    <div class="info-card">
+        <strong>Emergency Contact</strong>
+
+        {% if emergency.emergency_contact_name %}
+        <p>{{ emergency.emergency_contact_name }}</p>
+        {% endif %}
+
+        {% if emergency.emergency_contact_phone %}
+        <p>{{ emergency.emergency_contact_phone }}</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if not emergency.blood_group
+        and not emergency.allergies
+        and not emergency.medical_conditions
+        and not emergency.emergency_contact_name
+        and not emergency.emergency_contact_phone %}
+
+        <p class="empty">
+            No emergency medical information has been shared.
+        </p>
+
+    {% endif %}
+
+    <div class="warning">
+        <strong>Important:</strong>
+        This information is provided for emergency reference only.
+        It may be incomplete or outdated. Always confirm details
+        with the patient or an appropriate healthcare professional.
+    </div>
+
+    <p style="text-align:center; color:#777; margin-top:25px;">
+        MediVault – Personal Healthcare Record System
+    </p>
+
+</div>
+
+</body>
+</html>

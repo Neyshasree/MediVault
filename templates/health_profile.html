@@ -1,0 +1,97 @@
+
+{% extends "base.html" %}
+
+{% block title %}Health Profile | MediVault{% endblock %}
+
+{% block page_heading %}HEALTH PROFILE{% endblock %}
+
+{% block content %}
+
+<section class="section-heading health-profile-heading">
+    <div>
+        <span class="welcome-label">YOUR PERSONAL HEALTH SPACE</span>
+        <h2>My Health Profile</h2>
+        <p>Keep your important health information organised in one secure place.</p>
+    </div>
+</section>
+
+<section class="health-profile-card">
+
+    <div class="health-profile-intro">
+        <div class="health-profile-icon">✚</div>
+        <div>
+            <h3>Personal Medical Information</h3>
+            <p>Keep these details updated for better healthcare management.</p>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p class="health-profile-message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form action="/health-profile" method="POST" class="health-profile-form">
+
+        <div class="health-form-group">
+            <label for="blood_group">Blood Group</label>
+            <select id="blood_group" name="blood_group">
+                <option value="">Select blood group</option>
+                {% for group in ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] %}
+                    <option value="{{ group }}"
+                    {% if profile and profile[0] == group %}selected{% endif %}>
+                        {{ group }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="health-form-group">
+            <label for="allergies">Allergies</label>
+            <textarea id="allergies" name="allergies"
+                placeholder="Enter known allergies">{{ profile[1] if profile and profile[1] else '' }}</textarea>
+        </div>
+
+        <div class="health-form-group">
+            <label for="medical_conditions">Medical Conditions</label>
+            <textarea id="medical_conditions" name="medical_conditions"
+                placeholder="Enter existing medical conditions">{{ profile[2] if profile and profile[2] else '' }}</textarea>
+        </div>
+
+        <div class="health-form-divider"></div>
+
+        <div class="health-profile-intro">
+            <div class="health-profile-icon">♡</div>
+            <div>
+                <h3>Emergency Contact Details</h3>
+                <p>Information to help someone contact your emergency person.</p>
+            </div>
+        </div>
+
+        <div class="health-form-group">
+            <label for="emergency_contact_name">Emergency Contact Name</label>
+            <input type="text" id="emergency_contact_name"
+                name="emergency_contact_name"
+                value="{{ profile[3] if profile and profile[3] else '' }}"
+                placeholder="Enter contact name">
+        </div>
+
+        <div class="health-form-group">
+            <label for="emergency_contact_phone">Emergency Contact Phone</label>
+            <input type="tel" id="emergency_contact_phone"
+                name="emergency_contact_phone"
+                value="{{ profile[4] if profile and profile[4] else '' }}"
+                placeholder="Enter contact number">
+        </div>
+
+        <button type="submit" class="health-profile-save">
+            Save Health Profile
+        </button>
+
+    </form>
+
+</section>
+
+{% endblock %}

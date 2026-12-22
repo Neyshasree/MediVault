@@ -1,0 +1,184 @@
+
+{% extends "base.html" %}
+
+{% block title %}MediVault - Emergency Profile{% endblock %}
+{% block page_heading %}EMERGENCY PROFILE{% endblock %}
+
+{% block content %}
+
+<div class="ep-page">
+
+    <div class="ep-intro">
+        <span class="ep-eyebrow">MEDICAL SECURITY CENTRE</span>
+        <h2>Emergency Access</h2>
+        <p>Control what medical information can be viewed through your emergency QR code.</p>
+    </div>
+
+    <div class="ep-layout">
+
+        <!-- LEFT COLUMN: QR SECURITY -->
+        <section class="ep-left-column">
+
+            <div class="ep-status-panel">
+                <div class="ep-panel-top">
+                    <div>
+                        <span class="ep-label">QR SECURITY STATUS</span>
+                        <h3>Your emergency pass</h3>
+                    </div>
+                    <div class="ep-shield">✦</div>
+                </div>
+
+                <div class="ep-status-display">
+                    <span class="ep-status-dot"></span>
+                    {% if emergency[8] %}
+                        <strong class="ep-status-expired">Expired</strong>
+                    {% else %}
+                        <strong class="ep-status-active">Active and protected</strong>
+                    {% endif %}
+                </div>
+
+                <p class="ep-status-description">
+                    {% if emergency[8] %}
+                        Your emergency QR access has expired. Regenerate it to restore access.
+                    {% else %}
+                        Your emergency QR pass is currently available according to your sharing preferences.
+                    {% endif %}
+                </p>
+
+                <div class="ep-status-details">
+                    <div>
+                        <span>Last generated</span>
+                        <strong>
+                            {% if emergency[5] %}
+                                {{ emergency[5].strftime('%d %b %Y') }}
+                            {% else %}
+                                Not available
+                            {% endif %}
+                        </strong>
+                    </div>
+                    <div>
+                        <span>Validity period</span>
+                        <strong>{{ emergency[6] }} day(s)</strong>
+                    </div>
+                </div>
+
+                <a href="{{ url_for('generate_emergency_qr') }}" class="ep-primary-button">
+                    <span>▦</span> View Emergency QR
+                </a>
+            </div>
+
+            <div class="ep-privacy-panel">
+                <div class="ep-privacy-icon">♢</div>
+                <div>
+                    <span class="ep-label">PRIVACY REMINDER</span>
+                    <h4>Your information matters</h4>
+                    <p>Only the information you select will be shared through your emergency QR code. Anyone with access to the QR link may view the selected details.</p>
+                </div>
+            </div>
+
+            <div class="ep-regenerate-panel">
+                <div>
+                    <span class="ep-label">QR MANAGEMENT</span>
+                    <h4>Refresh your QR access</h4>
+                    <p>Generate a new access token if you need to replace your current QR code.</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('regenerate_emergency_qr') }}"
+                      onsubmit="return confirm('Are you sure you want to regenerate your emergency QR code?');">
+                    <button type="submit" class="ep-regenerate-button">
+                        ↻ Regenerate QR
+                    </button>
+                </form>
+            </div>
+
+        </section>
+
+        <!-- RIGHT COLUMN: SHARING SETTINGS -->
+        <section class="ep-settings-panel">
+
+            <div class="ep-settings-heading">
+                <div class="ep-settings-icon">⚙</div>
+                <div>
+                    <span class="ep-label">PERSONALISE ACCESS</span>
+                    <h3>Information sharing</h3>
+                    <p>Choose which details can be viewed during an emergency.</p>
+                </div>
+            </div>
+
+            <form method="POST" class="ep-settings-form">
+
+                <div class="ep-expiry-section">
+                    <div>
+                        <strong>QR code validity</strong>
+                        <p>Choose how long your QR access remains active.</p>
+                    </div>
+
+                    <select name="expiry_days" class="ep-expiry-select">
+                        <option value="1" {% if emergency[6] == 1 %}selected{% endif %}>1 day</option>
+                        <option value="7" {% if emergency[6] == 7 %}selected{% endif %}>7 days</option>
+                        <option value="30" {% if emergency[6] == 30 %}selected{% endif %}>30 days</option>
+                    </select>
+                </div>
+
+                <div class="ep-share-heading">
+                    <span class="ep-label">SELECT INFORMATION TO SHARE</span>
+                    <span class="ep-selected-note">You control access</span>
+                </div>
+
+                <label class="ep-share-option">
+                    <span class="ep-option-icon">🩸</span>
+                    <span class="ep-option-copy">
+                        <strong>Blood group</strong>
+                        <small>Help responders identify your blood type.</small>
+                    </span>
+                    <input type="checkbox" name="share_blood_group" {% if emergency[1] %}checked{% endif %}>
+                    <span class="ep-toggle"></span>
+                </label>
+
+                <label class="ep-share-option">
+                    <span class="ep-option-icon">✚</span>
+                    <span class="ep-option-copy">
+                        <strong>Allergies</strong>
+                        <small>Share known allergies and sensitivities.</small>
+                    </span>
+                    <input type="checkbox" name="share_allergies" {% if emergency[2] %}checked{% endif %}>
+                    <span class="ep-toggle"></span>
+                </label>
+
+                <label class="ep-share-option">
+                    <span class="ep-option-icon">♡</span>
+                    <span class="ep-option-copy">
+                        <strong>Medical conditions</strong>
+                        <small>Display your recorded health conditions.</small>
+                    </span>
+                    <input type="checkbox" name="share_conditions" {% if emergency[3] %}checked{% endif %}>
+                    <span class="ep-toggle"></span>
+                </label>
+
+                <label class="ep-share-option">
+                    <span class="ep-option-icon">☎</span>
+                    <span class="ep-option-copy">
+                        <strong>Emergency contact</strong>
+                        <small>Allow responders to contact someone.</small>
+                    </span>
+                    <input type="checkbox" name="share_emergency_contact" {% if emergency[4] %}checked{% endif %}>
+                    <span class="ep-toggle"></span>
+                </label>
+
+                <div class="ep-save-row">
+                    <span>Changes apply when you save.</span>
+                    <button type="submit" class="ep-save-button">
+                        Save preferences <span>→</span>
+                    </button>
+                </div>
+
+            </form>
+        </section>
+
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" class="ep-back-link">← Back to Dashboard</a>
+
+</div>
+
+{% endblock %}

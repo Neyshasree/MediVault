@@ -1,0 +1,439 @@
+
+{% extends "base.html" %}
+
+{% block title %}Medication Management | MediVault{% endblock %}
+{% block page_heading %}MEDICATION MANAGEMENT{% endblock %}
+
+{% block content %}
+
+<div class="med-page">
+
+    <!-- Page Introduction -->
+    <div class="med-page-heading">
+        <div>
+            <span class="med-eyebrow">HEALTH MANAGEMENT / DAILY CARE</span>
+            <h2>Medication Centre</h2>
+            <p>Stay consistent with your medication and keep track of every dose.</p>
+        </div>
+        <div class="med-heading-icon">✚</div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="med-flash">
+                {% for message in messages %}
+                    <p>✦ {{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Daily Summary -->
+    <div class="med-summary-grid">
+
+        <div class="med-summary-card">
+            <div class="med-summary-icon">▤</div>
+            <div>
+                <span>Total Medications</span>
+                <h3>{{ daily_summary.total_medications or 0 }}</h3>
+            </div>
+        </div>
+
+        <div class="med-summary-card">
+            <div class="med-summary-icon med-icon-taken">✓</div>
+            <div>
+                <span>Taken Today</span>
+                <h3>{{ daily_summary.taken_today or 0 }}</h3>
+            </div>
+        </div>
+
+        <div class="med-summary-card">
+            <div class="med-summary-icon med-icon-pending">◷</div>
+            <div>
+                <span>Pending Today</span>
+                <h3>{{ daily_summary.pending_today or 0 }}</h3>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Notification Settings -->
+    <div class="med-notification-card">
+        <div class="med-notification-info">
+            <div class="med-notification-icon">♧</div>
+            <div>
+                <h3>Medication Reminders</h3>
+                <p>Enable browser notifications to receive reminders at your scheduled times.</p>
+                <span id="notificationStatus" class="med-notification-status">
+                    Checking notification permission...
+                </span>
+            </div>
+        </div>
+
+        <button type="button"
+                class="med-notification-button"
+                onclick="enableMedicationNotifications()">
+            <span>♧</span> Enable Notifications
+        </button>
+    </div>
+
+    <!-- Add Medication -->
+    <section class="med-section-card">
+
+        <div class="med-section-heading">
+            <div>
+                <span class="med-eyebrow">01 / MEDICATION DETAILS</span>
+                <h3>Add New Medication</h3>
+                <p>Register a medication and configure its schedule.</p>
+            </div>
+            <div class="med-section-icon">＋</div>
+        </div>
+
+        <form method="POST" action="{{ url_for('add_medication') }}">
+
+            <div class="med-form-grid">
+
+                <div class="med-form-group">
+                    <label for="medicine_name">Medicine Name</label>
+                    <input type="text"
+                           id="medicine_name"
+                           name="medicine_name"
+                           placeholder="e.g. Paracetamol"
+                           required>
+                </div>
+
+                <div class="med-form-group">
+                    <label for="dosage">Dosage</label>
+                    <input type="text"
+                           id="dosage"
+                           name="dosage"
+                           placeholder="e.g. 500 mg"
+                           required>
+                </div>
+
+                <div class="med-form-group">
+                    <label for="frequency">Frequency</label>
+                    <select id="frequency" name="frequency" required>
+                        <option value="">Select frequency</option>
+                        <option value="Once daily">Once daily</option>
+                        <option value="Twice daily">Twice daily</option>
+                        <option value="Three times daily">Three times daily</option>
+                        <option value="Four times daily">Four times daily</option>
+                        <option value="As needed">As needed</option>
+                    </select>
+                </div>
+
+                <div class="med-form-group">
+                    <label for="reminder_time">Medication Reminder Time</label>
+                    <input type="time" id="reminder_time" name="reminder_time">
+                </div>
+
+                <div class="med-form-group">
+                    <label for="start_date">Start Date</label>
+                    <input type="date" id="start_date" name="start_date" required>
+                </div>
+
+                <div class="med-form-group">
+                    <label for="end_date">End Date <span>(Optional)</span></label>
+                    <input type="date" id="end_date" name="end_date">
+                </div>
+
+                <div class="med-form-group med-full-width">
+                    <label for="instructions">Special Instructions</label>
+                    <textarea id="instructions"
+                              name="instructions"
+                              rows="3"
+                              placeholder="e.g. Take after meals"></textarea>
+                </div>
+
+                <div class="med-reminder-toggle med-full-width">
+                    <label class="med-checkbox-label">
+                        <input type="checkbox" name="reminder_enabled">
+                        <span class="med-custom-checkbox"></span>
+                        <span>
+                            <strong>Enable Medication Reminder</strong>
+                            <small>Receive browser notifications at your selected reminder time.</small>
+                        </span>
+                    </label>
+                </div>
+
+            </div>
+
+            <div class="med-form-actions">
+                <button type="submit" class="med-primary-button">
+                    <span>＋</span> Save Medication
+                </button>
+            </div>
+
+        </form>
+    </section>
+
+    <!-- My Medications -->
+    <section class="med-section-card">
+
+        <div class="med-section-heading">
+            <div>
+                <span class="med-eyebrow">02 / YOUR MEDICATION LIST</span>
+                <h3>My Medications</h3>
+                <p>Monitor and manage your saved medication details.</p>
+            </div>
+            <div class="med-section-icon">▤</div>
+        </div>
+
+        {% if medications %}
+
+            <div class="med-list">
+
+                {% for medicine in medications %}
+
+                    <article class="med-item">
+
+                        <div class="med-item-top">
+                            <div class="med-item-identity">
+                                <div class="med-item-icon">✚</div>
+                                <div>
+                                    <h4>{{ medicine.medicine_name }}</h4>
+                                    <span>{{ medicine.dosage }}</span>
+                                </div>
+                            </div>
+
+                            {% if medicine.reminder_enabled %}
+                                <span class="med-status med-status-active">
+                                    <span></span> Reminder Active
+                                </span>
+                            {% else %}
+                                <span class="med-status med-status-inactive">
+                                    <span></span> Reminder Off
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="med-details-grid">
+
+                            <div>
+                                <span>FREQUENCY</span>
+                                <strong>{{ medicine.frequency }}</strong>
+                            </div>
+
+                            <div>
+                                <span>START DATE</span>
+                                <strong>{{ medicine.start_date }}</strong>
+                            </div>
+
+                            <div>
+                                <span>END DATE</span>
+                                <strong>{{ medicine.end_date or "Not specified" }}</strong>
+                            </div>
+
+                            <div>
+                                <span>REMINDER TIME</span>
+                                <strong>{{ medicine.reminder_time or "Not set" }}</strong>
+                            </div>
+
+                        </div>
+
+                        <div class="med-instructions">
+                            <span>SPECIAL INSTRUCTIONS</span>
+                            <p>{{ medicine.instructions or "No special instructions added." }}</p>
+                        </div>
+
+                        <div class="med-item-actions">
+
+                            <a class="med-edit-button"
+                               href="{{ url_for('edit_medication', medication_id=medicine.medication_id) }}">
+                                ✎ Edit
+                            </a>
+
+                            <form method="POST"
+                                  action="{{ url_for('mark_medication_taken', medication_id=medicine.medication_id) }}">
+                                <button type="submit" class="med-taken-button">
+                                    ✓ Mark as Taken
+                                </button>
+                            </form>
+
+                            <form method="POST"
+                                  action="{{ url_for('delete_medication', medication_id=medicine.medication_id) }}"
+                                  onsubmit="return confirm('Are you sure you want to delete this medication?');">
+                                <button type="submit" class="med-delete-button">
+                                    Delete
+                                </button>
+                            </form>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="med-empty-state">
+                <div>▤</div>
+                <h4>No medications added yet</h4>
+                <p>Your saved medications will appear here after you add them.</p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- Medication History -->
+    <section class="med-section-card">
+
+        <div class="med-section-heading">
+            <div>
+                <span class="med-eyebrow">03 / DOSE TRACKING</span>
+                <h3>Medication History</h3>
+                <p>Review your previously recorded medication intake.</p>
+            </div>
+            <div class="med-section-icon">◷</div>
+        </div>
+
+        {% if medication_history %}
+
+            <div class="med-table-wrapper">
+                <table class="med-history-table">
+                    <thead>
+                        <tr>
+                            <th>Medicine</th>
+                            <th>Dosage</th>
+                            <th>Taken At</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for log in medication_history %}
+                        <tr>
+                            <td>{{ log.medicine_name }}</td>
+                            <td>{{ log.dosage }}</td>
+                            <td>{{ log.taken_at }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+
+            <div class="med-empty-state med-empty-small">
+                <div>◷</div>
+                <h4>No medication history yet</h4>
+                <p>Your recorded medication intake will appear here.</p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+<!-- Reminder Data -->
+<script id="medication-reminder-data" type="application/json">
+[
+    {% set reminder_medicines = medications | selectattr('reminder_enabled') | selectattr('reminder_time') | list %}
+    {% for medicine in reminder_medicines %}
+    {
+        "name": {{ medicine.medicine_name | tojson }},
+        "time": {{ medicine.reminder_time|string | tojson }}
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+]
+</script>
+
+<!-- Medication Notification Logic -->
+<script>
+
+function enableMedicationNotifications() {
+
+    const status = document.getElementById("notificationStatus");
+
+    if (!("Notification" in window)) {
+        status.textContent = "Your browser does not support notifications.";
+        return;
+    }
+
+    Notification.requestPermission().then(permission => {
+
+        if (permission === "granted") {
+            status.textContent = "Browser notifications enabled successfully!";
+            checkMedicationReminders();
+        } else {
+            status.textContent = "Notification permission was not granted.";
+        }
+
+    }).catch(() => {
+        status.textContent = "Unable to request notification permission.";
+    });
+}
+
+const reminderDataElement = document.getElementById("medication-reminder-data");
+
+const medicationReminders = reminderDataElement
+    ? JSON.parse(reminderDataElement.textContent)
+    : [];
+
+const notifiedReminders = new Set();
+
+function checkMedicationReminders() {
+
+    if (!("Notification" in window) ||
+        Notification.permission !== "granted") {
+        return;
+    }
+
+    const now = new Date();
+
+    const currentTime =
+        String(now.getHours()).padStart(2, "0") + ":" +
+        String(now.getMinutes()).padStart(2, "0");
+
+    const today =
+        now.getFullYear() + "-" +
+        String(now.getMonth() + 1).padStart(2, "0") + "-" +
+        String(now.getDate()).padStart(2, "0");
+
+    medicationReminders.forEach(medicine => {
+
+        const reminderKey =
+            today + "-" + medicine.name + "-" + medicine.time;
+
+        if (
+            medicine.time.slice(0, 5) === currentTime &&
+            !notifiedReminders.has(reminderKey)
+        ) {
+
+            new Notification("MediVault Medication Reminder", {
+                body: "Time to take: " + medicine.name
+            });
+
+            notifiedReminders.add(reminderKey);
+        }
+
+    });
+}
+
+// Display the current notification permission status
+document.addEventListener("DOMContentLoaded", function () {
+
+    const status = document.getElementById("notificationStatus");
+
+    if (!("Notification" in window)) {
+        status.textContent = "Your browser does not support notifications.";
+    } else if (Notification.permission === "granted") {
+        status.textContent = "Browser notifications are enabled.";
+    } else if (Notification.permission === "denied") {
+        status.textContent = "Notifications are blocked in your browser settings.";
+    } else {
+        status.textContent = "Notifications have not been enabled.";
+    }
+
+});
+
+setInterval(checkMedicationReminders, 10000);
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,650 @@
+
+{% extends "base.html" %}
+
+{% block title %}Medical Passport | MediVault{% endblock %}
+
+{% block page_heading %}DIGITAL MEDICAL PASSPORT{% endblock %}
+
+{% block content %}
+
+<style>
+.passport-page {
+    max-width: 1050px;
+    margin: auto;
+}
+
+.passport-intro {
+    margin-bottom: 25px;
+}
+
+.passport-intro h2 {
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+.passport-intro p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.passport-card {
+    background: linear-gradient(135deg, #1b352b, #14251f);
+    border: 1px solid #315344;
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 12px 35px rgba(0,0,0,.22);
+    position: relative;
+    overflow: hidden;
+}
+
+.passport-card::after {
+    content: "MED";
+    position: absolute;
+    right: 20px;
+    bottom: -35px;
+    font-size: 150px;
+    font-weight: 900;
+    color: rgba(57,255,156,.035);
+    pointer-events: none;
+}
+
+.passport-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #345344;
+}
+
+.passport-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.passport-logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: #00d995;
+    color: #10251c;
+    display: grid;
+    place-items: center;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.passport-brand h2 {
+    font-size: 19px;
+    margin: 0;
+    color: #f5faf7;
+}
+
+.passport-brand p {
+    font-size: 11px;
+    color: #a8beb3;
+    margin: 4px 0 0;
+    letter-spacing: 1px;
+}
+
+.passport-status {
+    background: rgba(0,217,149,.12);
+    color: #39ff9c;
+    border: 1px solid rgba(57,255,156,.3);
+    padding: 8px 13px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.passport-user {
+    padding: 25px 0;
+}
+
+.passport-label {
+    color: #a8beb3;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+}
+
+.passport-user h1 {
+    color: white;
+    font-size: 27px;
+    margin: 0;
+}
+
+.passport-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    position: relative;
+    z-index: 1;
+}
+
+.passport-field {
+    background: rgba(255,255,255,.045);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 13px;
+    padding: 17px;
+    min-height: 85px;
+}
+
+.passport-field span {
+    display: block;
+    color: #a8beb3;
+    font-size: 11px;
+    margin-bottom: 9px;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+}
+
+.passport-field strong {
+    display: block;
+    color: #f5faf7;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.blood-field {
+    background: rgba(0,217,149,.10);
+    border-color: rgba(0,217,149,.25);
+}
+
+.blood-field strong {
+    color: #39ff9c;
+    font-size: 24px;
+}
+
+.passport-footer {
+    border-top: 1px solid #345344;
+    margin-top: 23px;
+    padding-top: 17px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    color: #a8beb3;
+    font-size: 11px;
+}
+
+/* MEDICAL TIMELINE */
+
+.timeline-section {
+    margin-top: 28px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 23px;
+}
+
+.timeline-heading {
+    margin-bottom: 20px;
+}
+
+.timeline-heading h2 {
+    font-size: 19px;
+    margin: 0 0 6px;
+    color: var(--text);
+}
+
+.timeline-heading p {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.timeline-form {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.timeline-form label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 7px;
+}
+
+.timeline-form input,
+.timeline-form select,
+.timeline-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--background);
+    color: var(--text);
+    font-size: 13px;
+}
+
+.timeline-form textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+.timeline-full {
+    grid-column: 1 / -1;
+}
+
+.timeline-submit {
+    background: var(--emerald);
+    color: #10251c;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 9px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.timeline-submit:hover {
+    opacity: .88;
+}
+
+.timeline-list {
+    margin-top: 28px;
+}
+
+.timeline-item {
+    display: flex;
+    gap: 15px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.timeline-dot {
+    width: 35px;
+    height: 35px;
+    min-width: 35px;
+    border-radius: 50%;
+    background: rgba(0,217,149,.12);
+    color: var(--emerald);
+    display: grid;
+    place-items: center;
+}
+
+.timeline-content h3 {
+    font-size: 14px;
+    margin: 0 0 6px;
+    color: var(--text);
+}
+
+.timeline-content p {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 5px 0;
+    line-height: 1.6;
+}
+
+.timeline-date {
+    color: var(--emerald) !important;
+    font-weight: bold;
+}
+
+.timeline-empty {
+    text-align: center;
+    padding: 25px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* PASSPORT BUTTONS */
+
+.passport-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+}
+
+.passport-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 12px 19px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.passport-download {
+    background: #00d995;
+    color: #10251c;
+}
+
+.passport-back {
+    background: var(--card-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.passport-note {
+    margin-top: 18px;
+    padding: 14px 16px;
+    background: rgba(0,217,149,.06);
+    border: 1px solid rgba(0,217,149,.15);
+    border-radius: 12px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media(max-width:600px) {
+    .passport-card {
+        padding: 19px;
+    }
+
+    .passport-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .passport-user h1 {
+        font-size: 23px;
+    }
+
+    .timeline-form {
+        grid-template-columns: 1fr;
+    }
+
+    .timeline-full {
+        grid-column: auto;
+    }
+}
+
+/* PRINT */
+
+@media print {
+    body {
+        background: white !important;
+    }
+
+    .sidebar,
+    .navbar,
+    .passport-actions,
+    .passport-note,
+    .timeline-section {
+        display: none !important;
+    }
+
+    .passport-card {
+        background: white !important;
+        border: 2px solid #315344;
+        color: #142a23 !important;
+        box-shadow: none;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .passport-brand h2,
+    .passport-user h1,
+    .passport-field strong {
+        color: #142a23 !important;
+    }
+
+    .passport-field span,
+    .passport-brand p,
+    .passport-footer {
+        color: #52675c !important;
+    }
+
+    .passport-field {
+        border: 1px solid #ccc;
+        background: #f5faf7 !important;
+    }
+
+    .passport-status {
+        color: #00875b !important;
+    }
+}
+
+</style>
+
+<div class="passport-page">
+
+    <!-- DIGITAL MEDICAL IDENTITY -->
+
+    <div class="passport-intro">
+        <h2>Your Digital Medical Identity</h2>
+        <p>
+            Keep your essential medical information organised
+            and accessible whenever you need it.
+        </p>
+    </div>
+
+    <!-- MEDICAL PASSPORT CARD -->
+
+    <div class="passport-card">
+
+        <div class="passport-header">
+
+            <div class="passport-brand">
+                <div class="passport-logo">✚</div>
+
+                <div>
+                    <h2>MEDIVAULT</h2>
+                    <p>DIGITAL MEDICAL PASSPORT</p>
+                </div>
+            </div>
+
+            <div class="passport-status">
+                ● PERSONAL HEALTH RECORD
+            </div>
+
+        </div>
+
+        <div class="passport-user">
+            <div class="passport-label">PASSPORT HOLDER</div>
+            <h1>{{ user_name or "User" }}</h1>
+        </div>
+
+        <div class="passport-grid">
+
+            <div class="passport-field blood-field">
+                <span>Blood Group</span>
+                <strong>
+                    {{ profile[0] if profile and profile[0] else "Not provided" }}
+                </strong>
+            </div>
+
+            <div class="passport-field">
+                <span>Allergies</span>
+                <strong>
+                    {{ profile[1] if profile and profile[1] else "None provided" }}
+                </strong>
+            </div>
+
+            <div class="passport-field">
+                <span>Medical Conditions</span>
+                <strong>
+                    {{ profile[2] if profile and profile[2] else "None provided" }}
+                </strong>
+            </div>
+
+            <div class="passport-field">
+                <span>Emergency Contact</span>
+                <strong>
+                    {{ profile[3] if profile and profile[3] else "Not provided" }}
+                </strong>
+            </div>
+
+            <div class="passport-field">
+                <span>Emergency Phone</span>
+                <strong>
+                    {{ profile[4] if profile and profile[4] else "Not provided" }}
+                </strong>
+            </div>
+
+            <div class="passport-field">
+                <span>Passport Created</span>
+                <strong>
+                    {{ passport[0].strftime('%d %b %Y') if passport and passport[0] else "Today" }}
+                </strong>
+            </div>
+
+        </div>
+
+        <div class="passport-footer">
+            <span>MEDIVAULT · PERSONAL HEALTH RECORD</span>
+            <span>Keep your medical information updated.</span>
+        </div>
+
+    </div>
+
+    <!-- SINGLE MEDICAL TIMELINE SECTION -->
+
+    <div class="timeline-section">
+
+        <div class="timeline-heading">
+            <h2>✦ Medical Timeline</h2>
+            <p>Record and track your important medical events.</p>
+        </div>
+
+        <!-- ADD MEDICAL EVENT FORM -->
+
+        <form method="POST" class="timeline-form">
+
+            <div>
+                <label>Event Title *</label>
+                <input
+                    type="text"
+                    name="event_title"
+                    placeholder="e.g. General Health Check-up"
+                    maxlength="150"
+                    required
+                >
+            </div>
+
+            <div>
+                <label>Event Type *</label>
+                <select name="event_type" required>
+                    <option value="">Select event type</option>
+                    <option value="Check-up">Health Check-up</option>
+                    <option value="Hospitalisation">Hospitalisation</option>
+                    <option value="Surgery">Surgery / Procedure</option>
+                    <option value="Vaccination">Vaccination</option>
+                    <option value="Treatment">Medical Treatment</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Event Date *</label>
+                <input
+                    type="date"
+                    name="event_date"
+                    required
+                >
+            </div>
+
+            <div>
+                <label>Hospital / Clinic</label>
+                <input
+                    type="text"
+                    name="hospital_name"
+                    placeholder="Hospital or clinic name"
+                    maxlength="150"
+                >
+            </div>
+
+            <div class="timeline-full">
+                <label>Description / Notes</label>
+                <textarea
+                    name="description"
+                    placeholder="Enter additional medical information..."
+                ></textarea>
+            </div>
+
+            <div class="timeline-full">
+                <button type="submit" class="timeline-submit">
+                    + Add Medical Event
+                </button>
+            </div>
+
+        </form>
+
+        <!-- MEDICAL HISTORY -->
+
+        <div class="timeline-list">
+
+            <div class="timeline-heading">
+                <h2>Your Medical History</h2>
+                <p>Your recorded medical events, newest first.</p>
+            </div>
+
+            {% if timeline %}
+
+                {% for event in timeline %}
+
+                    <div class="timeline-item">
+
+                        <div class="timeline-dot">✚</div>
+
+                        <div class="timeline-content">
+
+                            <h3>{{ event[1] }}</h3>
+
+                            <p class="timeline-date">
+                                {{ event[3].strftime('%d %B %Y') if event[3] else '' }}
+                                · {{ event[2] }}
+                            </p>
+
+                            {% if event[4] %}
+                                <p>🏥 {{ event[4] }}</p>
+                            {% endif %}
+
+                            {% if event[5] %}
+                                <p>{{ event[5] }}</p>
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="timeline-empty">
+                    <div style="font-size:30px; margin-bottom:10px;">◷</div>
+                    <strong>No medical events yet</strong>
+                    <p>Add your first medical event using the form above.</p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <!-- PASSPORT ACTIONS -->
+
+    <div class="passport-actions">
+
+        <a href="{{ url_for('dashboard') }}"
+           class="passport-btn passport-back">
+            ← Dashboard
+        </a>
+
+        <a href="{{ url_for('download_medical_passport') }}"
+           class="passport-btn passport-download">
+            ↓ Download Medical Passport PDF
+        </a>
+
+    </div>
+
+    <div class="passport-note">
+        <strong>Privacy reminder:</strong>
+        This passport contains personal medical information.
+        Keep your downloaded copy secure. The print option allows
+        you to save it as a PDF.
+    </div>
+
+</div>
+
+{% endblock %}

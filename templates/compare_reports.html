@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediVault - Compare Reports</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f8fc;
+            margin: 0;
+            padding: 25px;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            background: #169a2e;
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 15px 0 8px;
+        }
+
+        select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        button {
+            background: #169a2e;
+            color: white;
+            border: none;
+            padding: 13px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #117b24;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #e5e5e5;
+            text-align: left;
+        }
+
+        th {
+            background: #eaf5ec;
+            color: #176b2b;
+        }
+
+        .increased {
+            color: #d97706;
+            font-weight: bold;
+        }
+
+        .decreased {
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .no-change {
+            color: #169a2e;
+            font-weight: bold;
+        }
+
+        .new-result {
+            color: #7c3aed;
+            font-weight: bold;
+        }
+
+        .missing {
+            color: #777;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .flash {
+            background: #fff3cd;
+            color: #856404;
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        .back-link {
+            display: inline-block;
+            color: #169a2e;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>📊 Medical Report Comparison</h1>
+        <p>Compare your previous and latest medical reports.</p>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card">
+        <h2>Choose Medical Reports</h2>
+        <p>Select two different reports to compare their medical results.</p>
+
+        {% if records|length < 2 %}
+            <div class="empty">
+                You need at least two uploaded medical reports to use this feature.
+            </div>
+        {% else %}
+            <form method="POST">
+
+                <label for="previous_record">Previous Medical Report</label>
+                <select name="previous_record" id="previous_record" required>
+                    <option value="">Select previous report</option>
+
+                    {% for record in records %}
+                        <option value="{{ record.record_id }}">
+                            {{ record.document_name }} - {{ record.upload_date }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label for="latest_record">Latest Medical Report</label>
+                <select name="latest_record" id="latest_record" required>
+                    <option value="">Select latest report</option>
+
+                    {% for record in records %}
+                        <option value="{{ record.record_id }}">
+                            {{ record.document_name }} - {{ record.upload_date }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit">Compare Reports</button>
+
+            </form>
+        {% endif %}
+    </div>
+
+    {% if comparisons %}
+    <div class="card">
+
+        <h2>Comparison Results</h2>
+        <p>Changes shown below are numerical differences, not medical diagnoses.</p>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Medical Test</th>
+                        <th>Previous Result</th>
+                        <th>Latest Result</th>
+                        <th>Change</th>
+                        <th>Trend</th>
+                        <th>Previous Status</th>
+                        <th>Latest Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in comparisons %}
+                    <tr>
+                        <td><strong>{{ item.test }}</strong></td>
+
+                        <td>
+                            {% if item.previous is not none %}
+                                {{ item.previous }} {{ item.unit or '' }}
+                            {% else %}
+                                <span class="missing">Not available</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if item.latest is not none %}
+                                {{ item.latest }} {{ item.unit or '' }}
+                            {% else %}
+                                <span class="missing">Not available</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if item.change is not none %}
+                                {{ "%+.2f"|format(item.change) }} {{ item.unit or '' }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if item.direction == "Increased" %}
+                                <span class="increased">↑ Increased</span>
+                            {% elif item.direction == "Decreased" %}
+                                <span class="decreased">↓ Decreased</span>
+                            {% elif item.direction == "No change" %}
+                                <span class="no-change">→ No change</span>
+                            {% elif item.direction == "New result" %}
+                                <span class="new-result">New result</span>
+                            {% else %}
+                                <span class="missing">Not in latest report</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="status">{{ item.previous_status }}</td>
+                        <td class="status">{{ item.latest_status }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+    {% elif request.method == "POST" %}
+        <div class="card empty">
+            No comparison results found. Make sure both reports have been processed using the Report Assistant.
+        </div>
+    {% endif %}
+
+    <a href="{{ url_for('dashboard') }}" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

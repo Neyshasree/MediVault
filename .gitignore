@@ -1,0 +1,28 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environment
+venv/
+.venv/
+
+# Python temporary files
+__pycache__/
+*.py[cod]
+
+# Uploaded medical documents
+uploads/
+*.jpg
+*.jpeg
+*.png
+*.webp
+
+# Database backups
+*.sql
+*.db
+
+# IDE files
+.vscode/
+
+static/qr_codes/

@@ -1,0 +1,108 @@
+
+{% extends "base.html" %}
+
+{% block title %}MediVault - Emergency QR Code{% endblock %}
+
+{% block page_heading %}EMERGENCY ACCESS{% endblock %}
+
+{% block content %}
+
+<div class="qr-page">
+
+    <div class="qr-intro">
+        <span class="qr-eyebrow">MEDIVAULT • EMERGENCY SYSTEM</span>
+        <h2>Your Emergency QR Pass</h2>
+        <p>Quick access to your selected medical information when every second matters.</p>
+    </div>
+
+    <div class="qr-main-card">
+
+        <div class="qr-card-header">
+            <div class="qr-shield">✚</div>
+            <div>
+                <span class="qr-label">DIGITAL MEDICAL PASS</span>
+                <h3>Emergency Access Code</h3>
+            </div>
+            <span class="qr-active">● ACTIVE</span>
+        </div>
+
+        <div class="qr-content">
+
+            <div class="qr-image-section">
+                <div class="qr-image-frame">
+                    <img
+                        src="{{ url_for('static', filename='qr_codes/' + qr_filename) }}"
+                        alt="Your Emergency QR Code"
+                    >
+                </div>
+
+                <span class="qr-scan-label">SCAN TO VIEW PROFILE</span>
+                <p class="qr-scan-description">
+                    Your selected emergency details can be accessed by scanning this code.
+                </p>
+            </div>
+
+            <div class="qr-info-section">
+
+                <div class="qr-info-heading">
+                    <span>01 / ACCESS INFORMATION</span>
+                    <h3>Your QR code is ready.</h3>
+                    <p>Keep this code accessible in case of an emergency.</p>
+                </div>
+
+                <div class="qr-link-box">
+                    <span>PUBLIC EMERGENCY PROFILE LINK</span>
+                    <p>{{ public_url }}</p>
+                </div>
+
+                <div class="qr-validity-box">
+    <span class="qr-validity-icon">◷</span>
+    <div>
+        <span class="qr-validity-label">QR CODE VALIDITY</span>
+        <strong>
+            {% if expires_at %}
+                Expires on {{ expires_at.strftime('%d %B %Y, %I:%M %p') }}
+            {% else %}
+                No expiry date available
+            {% endif %}
+        </strong>
+    </div>
+</div>
+
+                <a
+                    class="qr-download-button"
+                    href="{{ url_for('static', filename='qr_codes/' + qr_filename) }}"
+                    download
+                >
+                    <span>↓</span> Download QR Code
+                </a>
+
+                <div class="qr-security-note">
+                    <span class="qr-security-icon">!</span>
+                    <div>
+                        <strong>Privacy & Security Reminder</strong>
+                        <p>
+                            Anyone who scans this QR code can view the information
+                            you have chosen to share. Keep it secure and only share
+                            it when necessary.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="qr-card-footer">
+            <span>✚ MEDIVAULT SECURE ACCESS</span>
+            <span>YOUR HEALTH. YOUR CONTROL.</span>
+        </div>
+
+    </div>
+
+    <a class="qr-back-link" href="/emergency-profile">
+        ← Return to Emergency Profile
+    </a>
+
+</div>
+
+{% endblock %}

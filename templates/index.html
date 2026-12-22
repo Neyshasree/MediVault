@@ -1,0 +1,447 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediVault | Your Digital Health Companion</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #111b19;
+            color: #f5faf7;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 8%;
+            border-bottom: 1px solid #29443a;
+            background: rgba(17, 27, 25, 0.95);
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: bold;
+            color: #00d995;
+            letter-spacing: 0.5px;
+        }
+
+        .logo span {
+            color: white;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #c1d2c9;
+            font-size: 14px;
+            font-weight: bold;
+            padding: 11px 20px;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        nav a:hover {
+            color: #00d995;
+        }
+
+        nav .register-btn {
+            background: #00d995;
+            color: #10231b;
+        }
+
+        nav .register-btn:hover {
+            background: #39ff9c;
+            color: #10231b;
+            transform: translateY(-2px);
+        }
+
+        .hero {
+            min-height: 650px;
+            padding: 100px 8% 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 60px;
+            position: relative;
+        }
+
+        .hero-content {
+            max-width: 650px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            padding: 9px 16px;
+            border: 1px solid #23694f;
+            background: rgba(0, 217, 149, 0.08);
+            color: #39ffb1;
+            border-radius: 30px;
+            font-size: 12px;
+            letter-spacing: 1.5px;
+            font-weight: bold;
+            margin-bottom: 28px;
+        }
+
+        .hero h1 {
+            font-size: clamp(42px, 5vw, 65px);
+            line-height: 1.12;
+            margin-bottom: 25px;
+            letter-spacing: -2px;
+        }
+
+        .hero h1 span {
+            color: #00d995;
+        }
+
+        .hero p {
+            color: #a8beb3;
+            font-size: 16px;
+            line-height: 1.9;
+            max-width: 540px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 38px;
+            flex-wrap: wrap;
+        }
+
+        .buttons a {
+            display: inline-block;
+            padding: 16px 30px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .login {
+            background: #00d995;
+            color: #10231b;
+            box-shadow: 0 8px 25px rgba(0, 217, 149, 0.18);
+        }
+
+        .login:hover {
+            background: #39ff9c;
+            transform: translateY(-3px);
+        }
+
+        .register {
+            border: 1px solid #426b58;
+            color: #e0eee6;
+        }
+
+        .register:hover {
+            border-color: #00d995;
+            color: #00d995;
+            transform: translateY(-3px);
+        }
+
+        .hero-visual {
+            width: 390px;
+            min-width: 320px;
+            height: 390px;
+            border-radius: 35px;
+            border: 1px solid #315343;
+            background: linear-gradient(145deg, #20382d, #14251e);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.3);
+        }
+
+        .health-icon {
+            width: 170px;
+            height: 170px;
+            border-radius: 40px;
+            background: rgba(0, 217, 149, 0.1);
+            border: 1px solid #267b59;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #39ff9c;
+            font-size: 95px;
+            box-shadow: 0 0 65px rgba(0, 217, 149, 0.12);
+        }
+
+        .floating-card {
+            position: absolute;
+            background: #263c31;
+            border: 1px solid #41664f;
+            border-radius: 12px;
+            padding: 15px 19px;
+            font-size: 13px;
+            color: #e7f5eb;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+        }
+
+        .floating-card strong {
+            display: block;
+            color: #39ff9c;
+            margin-bottom: 5px;
+        }
+
+        .card-one {
+            top: 45px;
+            right: -35px;
+        }
+
+        .card-two {
+            bottom: 45px;
+            left: -35px;
+        }
+
+        .features {
+            padding: 35px 8% 80px;
+        }
+
+        .features-heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .features-heading h2 {
+            font-size: 27px;
+            margin-bottom: 12px;
+        }
+
+        .features-heading p {
+            color: #9bb2a5;
+            font-size: 14px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: #1b2b25;
+            border: 1px solid #29443a;
+            border-radius: 15px;
+            padding: 27px;
+            transition: 0.3s;
+        }
+
+        .feature-card:hover {
+            border-color: #00a878;
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 27px;
+            margin-bottom: 17px;
+        }
+
+        .feature-card h3 {
+            font-size: 17px;
+            margin-bottom: 10px;
+            color: #e9f8ef;
+        }
+
+        .feature-card p {
+            color: #a8beb3;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            border-top: 1px solid #29443a;
+            color: #829b8e;
+            font-size: 12px;
+        }
+
+        @media (max-width: 900px) {
+            .hero {
+                flex-direction: column;
+                align-items: flex-start;
+                padding-top: 75px;
+            }
+
+            .hero-visual {
+                align-self: center;
+                max-width: 100%;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 500px) {
+            header {
+                padding: 20px 5%;
+            }
+
+            .logo {
+                font-size: 22px;
+            }
+
+            nav {
+                gap: 2px;
+            }
+
+            nav a {
+                padding: 10px 12px;
+                font-size: 12px;
+            }
+
+            .hero {
+                padding: 65px 6%;
+            }
+
+            .hero-visual {
+                width: 100%;
+                min-width: 0;
+                height: 300px;
+            }
+
+            .card-one {
+                right: -8px;
+            }
+
+            .card-two {
+                left: -8px;
+            }
+
+            .brand-logo {
+                width: 220px;
+                height: auto;
+                object-fit: contain;
+                display: block;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+
+        <nav>
+            <span style="color: #a8beb3; font-size: 13px;">
+            YOUR PERSONAL HEALTH PLATFORM
+            </span>
+        </nav>
+    </header>
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <div class="eyebrow">✦ YOUR PERSONAL HEALTH COMPANION</div>
+
+            <h1>
+                Your Health.<br>
+                Your Records.<br>
+                <span>One Secure Place.</span>
+            </h1>
+
+            <p>
+                Take control of your healthcare journey with MediVault.
+                Organise medical records, monitor health information,
+                manage medications and keep important health details
+                accessible whenever you need them.
+            </p>
+
+            <div class="buttons">
+                <a href="{{ url_for('login') }}" class="login">
+                    Login to MediVault →
+                </a>
+
+                <a href="{{ url_for('register') }}" class="register">
+                    Create Your Account
+                </a>
+            </div>
+
+        </div>
+
+        <div class="hero-visual">
+
+            <div class="health-icon">✚</div>
+
+            <div class="floating-card card-one">
+                <strong>✦ Health Records</strong>
+                Organised in one place
+            </div>
+
+            <div class="floating-card card-two">
+                <strong>♡ Your Health Journey</strong>
+                Track and manage
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="features">
+
+        <div class="features-heading">
+            <h2>Everything Your Health Needs</h2>
+            <p>One platform to help you stay organised and informed.</p>
+        </div>
+
+        <div class="feature-grid">
+
+            <div class="feature-card">
+                <div class="feature-icon">📁</div>
+                <h3>Medical Records</h3>
+                <p>
+                    Keep your medical documents and test reports
+                    organised and accessible.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">💊</div>
+                <h3>Medication Management</h3>
+                <p>
+                    Manage your medications and keep track
+                    of your medication history.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Health Analytics</h3>
+                <p>
+                    View your health test trends and understand
+                    changes in your recorded results.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <footer>
+        © 2026 MediVault. Your Health, Your Control.
+    </footer>
+
+</body>
+</html>
